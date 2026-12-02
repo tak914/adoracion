@@ -959,6 +959,7 @@ const CLOUD = {
   pollMs: Number(CFG.pollMs) || 5000,
 };
 CLOUD.enabled = /^https?:\/\//i.test(CLOUD.url);
+if (CLOUD.enabled) { try { CLOUD.url = new URL(CLOUD.url).origin; } catch (_) { CLOUD.enabled = false; } }
 
 const store = {
   load() {
@@ -1035,6 +1036,15 @@ try { cloud.queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]') || []; }
 if (!Array.isArray(cloud.queue)) cloud.queue = [];
 
 const slotKey = (d, h) => `${d}-${h}`;
+
+/** Distingue "sin internet" de "la base me rechaza" o "la dirección está mal". */
+function cloudErrorStatus(e) {
+  const m = /HTTP (\d+)/.exec((e && e.message) || '');
+  const st = m ? Number(m[1]) : 0;
+  if (st === 401 || st === 403) return 'denied';
+  if (st === 404 || e instanceof SyntaxError) return 'badurl';
+  return 'offline';
+}
 const cloudUrl = (path) => `${CLOUD.url}/${CLOUD.root}${path ? '/' + path : ''}.json`;
 const saveQueue = () => { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(cloud.queue)); } catch (_) {} };
 const nowTime = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
@@ -1099,6 +1109,8 @@ function renderSyncChip() {
     syncing: ['bg-stone-200 text-stone-700', 'bg-stone-400', 'Actualizando…'],
     pending: ['bg-amber-100 text-amber-900', 'bg-amber-500', 'Guardando…'],
     offline: ['bg-red-100 text-red-800', 'bg-red-500', 'Sin conexión: se guardará al volver'],
+    denied: ['bg-red-100 text-red-800', 'bg-red-500', 'La base no deja leer: revisá las reglas en Firebase'],
+    badurl: ['bg-red-100 text-red-800', 'bg-red-500', 'Dirección de la base incorrecta: revisá config.js'],
     error: ['bg-red-100 text-red-800', 'bg-red-500', 'No se pudo guardar'],
   };
   const [cls, dot, text] = kinds[cloud.status] || kinds.syncing;
@@ -1145,8 +1157,8 @@ async function cloudFlush() {
     }
     cloud.status = hadError ? 'error' : 'ok';
     if (!hadError) cloud.warned = false;
-  } catch (_) {
-    cloud.status = 'offline';
+  } catch (e) {
+    cloud.status = cloudErrorStatus(e);
   } finally {
     cloud.busy = false;
     renderSyncChip();
@@ -1185,8 +1197,8 @@ async function cloudPoll(force = false) {
     } else {
       applyRemote(data);
     }
-  } catch (_) {
-    cloud.status = 'offline';
+  } catch (e) {
+    cloud.status = cloudErrorStatus(e);
     if (!firstSyncDone) { firstSyncDone = true; renderAll(); } // sin red y sin copia: se muestra la planilla original
     else renderSyncChip();
   } finally {
