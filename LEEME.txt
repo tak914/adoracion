@@ -1,0 +1,76 @@
+CAPILLA DE ADORACIÓN EUCARÍSTICA - CUADRILLA DE TURNOS
+=======================================================
+
+QUÉ HAY EN ESTA CARPETA
+  index.html             La aplicación
+  config.js              Acá se pega la dirección de la base de datos (Paso 1)
+  manifest.webmanifest   Permite instalarla como app
+  sw.js                  Hace que abra rápido y también sin señal
+  icons/                 Íconos de la app
+
+IMPORTANTE: hay que subir la carpeta ENTERA, no solo index.html.
+
+
+PASO 1 - CREAR LA BASE COMPARTIDA (gratis, una sola vez, unos 10 minutos)
+Es lo que hace que TODOS vean la misma cuadrilla.
+
+  1. Entrá a https://console.firebase.google.com con una cuenta de Google.
+  2. Tocá "Crear un proyecto". Ponele un nombre (por ejemplo: capilla-adoracion).
+     Podés desactivar Google Analytics.
+  3. En el menú de la izquierda: "Compilación" > "Realtime Database"
+     > "Crear base de datos". Elegí la ubicación que te ofrezca y "Comenzar
+     en modo de prueba".
+  4. Arriba vas a ver una dirección parecida a:
+        https://capilla-adoracion-default-rtdb.firebaseio.com
+     (puede terminar en .firebasedatabase.app). Copiala.
+  5. Entrá a la pestaña "Reglas", borrá lo que hay y pegá esto:
+
+        {
+          "rules": {
+            "capilla": { ".read": true, ".write": true }
+          }
+        }
+
+     y tocá "Publicar". (El modo de prueba se vence a los 30 días; con estas
+     reglas no se vence.)
+  6. Abrí el archivo config.js con el Bloc de notas, pegá la dirección entre
+     las comillas y guardá:
+
+        databaseURL: "https://capilla-adoracion-default-rtdb.firebaseio.com"
+
+La primera vez que alguien abra la app con la base vacía, se carga sola la
+planilla de la foto. Desde ahí, cada cambio lo ven todos en pocos segundos.
+
+
+PASO 2 - PUBLICAR (para poder instalarla necesita una dirección https)
+  Subí la carpeta entera a un hosting gratuito. La opción más simple:
+    - Netlify: entrá a https://app.netlify.com/drop y arrastrá la carpeta.
+      Te da una dirección https. Creá una cuenta gratis para que no se borre.
+  Otras opciones: GitHub Pages o Firebase Hosting.
+  Compartí esa dirección con todos por WhatsApp.
+
+
+PASO 3 - INSTALAR EN EL CELULAR
+  Al abrir la dirección aparece el botón "Instalar app".
+    - Android (Chrome): tocá "Instalar app" y confirmá.
+    - iPhone (Safari): tocá Compartir > "Agregar a pantalla de inicio".
+
+
+COMO FUNCIONA
+  - Cada persona ingresa con su nombre y apellido (como figura en la planilla).
+  - Capitán: edita solo su hora. Líder: edita su bloque de horas y ve a los
+    capitanes. Coordinador: edita todo.
+  - Arriba se ve el estado: "Al día" (todo sincronizado), "Guardando..." o
+    "Sin conexión" (los cambios se guardan en el teléfono y se suben solos
+    cuando vuelve la señal).
+  - Si dos personas escriben a la vez en la misma hora, se guardan las dos.
+
+SEGURIDAD (leer)
+  Los permisos por rol (capitán / líder / coordinador) funcionan dentro de la
+  app. La base de datos queda abierta para quien tenga su dirección, así que
+  conviene no publicar esa dirección. Para algo más estricto se puede agregar
+  una clave o un PIN más adelante.
+
+ACTUALIZAR LA APP
+  Para cambiar algo de la app, reemplazá index.html en el hosting. No toques
+  config.js: ahí está la conexión a la base.
