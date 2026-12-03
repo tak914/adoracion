@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#b45309" />
+  <meta name="author" content="Santino Muzachiodi" />
   <meta name="description" content="Cuadrilla de turnos de la Capilla de Adoración Eucarística" />
 
   <!-- App instalable (PWA) -->
@@ -106,6 +107,15 @@ header { padding-top: env(safe-area-inset-top); }
   }
 }
 
+
+/* Clases extra (no estaban en el CSS compilado) */
+.gap-x-4{column-gap:1rem}.gap-y-1{row-gap:.25rem}.items-stretch{align-items:stretch}
+@media(min-width:640px){.sm\:w-44{width:11rem}}
+@media(min-width:1024px){.lg\:max-w-xl{max-width:36rem}}
+/* Capitanes: columnas de coordinación y líder más angostas */
+.hc-sm{min-width:0!important;width:4.75rem;padding-left:.2rem!important;padding-right:.2rem!important;font-size:.7rem!important;line-height:1.15}
+.hc-sm *,.hc-txt *{font-size:.7rem!important;line-height:1.15}
+.hc-sm button{min-height:2.5rem!important;padding-left:.2rem!important;padding-right:.2rem!important}
   </style>
 </head>
 <body class="bg-stone-100 text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-950">
@@ -143,9 +153,11 @@ header { padding-top: env(safe-area-inset-top); }
             </svg>
           </div>
           <div class="min-w-0">
+            <p class="text-xs font-bold text-amber-700 uppercase tracking-wide leading-tight">Nuestra Señora de la Merced</p>
             <h1 id="header-parish-name" class="text-sm sm:text-lg font-extrabold text-stone-900 leading-tight line-clamp-2">
               Capilla de Adoración Eucarística Cerrito E.R.
             </h1>
+            <p class="text-xs text-stone-600 font-medium leading-tight">Presbítero Ignacio Patat</p>
             <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
               <span
                 id="user-role-badge"
@@ -312,8 +324,9 @@ header { padding-top: env(safe-area-inset-top); }
           </button>
         </div>
 
+        <div class="flex items-stretch gap-2 flex-1 lg:max-w-xl">
         <!-- Buscador global -->
-        <div id="search-section" class="relative flex-1 lg:max-w-md">
+        <div id="search-section" class="relative flex-1">
           <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -334,6 +347,40 @@ header { padding-top: env(safe-area-inset-top); }
             </svg>
           </button>
         </div>
+        <!-- Botón de comodines -->
+        <button
+          type="button"
+          id="wildcards-toggle-btn"
+          aria-expanded="false"
+          aria-controls="wildcards-panel"
+          class="shrink-0 min-h-[44px] px-3.5 rounded-2xl border border-stone-300 bg-white hover:bg-amber-50 text-stone-800 font-bold text-sm shadow-2xs flex items-center gap-1.5 transition-colors"
+        >
+          <span aria-hidden="true">🃏</span>
+          <span>Comodines</span>
+          <span id="wildcards-count" class="text-xs font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        </div>
+      </section>
+
+      <!-- Panel desplegable de comodines -->
+      <section id="wildcards-panel" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-3.5 space-y-3" aria-label="Comodines">
+        <div>
+          <h2 class="text-base font-extrabold text-stone-900">Comodines</h2>
+          <p class="text-sm text-stone-600">Personas dispuestas a cubrir un turno, con el horario en que pueden presentarse. No figuran en la cuadrilla.</p>
+        </div>
+        <ul id="wildcards-list" class="space-y-2"></ul>
+        <form id="wildcards-form" class="hidden flex flex-col sm:flex-row gap-2">
+          <input id="wildcard-name" type="text" required placeholder="Apellido y nombre" class="flex-1 min-h-[44px] px-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <input id="wildcard-phone" type="tel" placeholder="Teléfono (opcional)" class="sm:w-44 min-h-[44px] px-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <label class="flex items-center gap-1.5 text-sm font-semibold text-stone-700">Desde
+            <select id="wildcard-from" class="min-h-[44px] px-2 rounded-xl border border-stone-300 bg-white"></select>
+          </label>
+          <label class="flex items-center gap-1.5 text-sm font-semibold text-stone-700">Hasta
+            <select id="wildcard-to" class="min-h-[44px] px-2 rounded-xl border border-stone-300 bg-white"></select>
+          </label>
+          <button type="submit" id="wildcard-submit-btn" class="min-h-[44px] px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm">Agregar</button>
+          <button type="button" id="wildcard-cancel-btn" class="hidden min-h-[44px] px-4 rounded-xl border border-stone-300 bg-white text-stone-700 font-semibold text-sm">Cancelar</button>
+        </form>
       </section>
 
       <!-- Resultados rápidos de búsqueda -->
@@ -366,6 +413,7 @@ header { padding-top: env(safe-area-inset-top); }
            VISTA 1 (PRINCIPAL): CUADRILLA COMPLETA (24 HS × 7 DÍAS)
            ========================================================= -->
       <section id="cuadrilla-view" aria-label="Cuadrilla semanal completa" class="bg-white rounded-2xl border border-stone-300 shadow-sm overflow-hidden">
+        <div id="hierarchy-mobile" class="hidden px-3 py-2 bg-stone-100 border-b border-stone-200 text-sm text-stone-800"></div>
         <div class="cuadrilla-scroll overflow-x-auto max-h-[75vh] max-h-[75dvh]">
           <table id="cuadrilla-table" class="w-full border-collapse text-left text-xs sm:text-sm">
             <!-- Se renderiza dinámicamente desde app.js -->
@@ -386,6 +434,11 @@ header { padding-top: env(safe-area-inset-top); }
         <div id="schedule-grid" class="space-y-2.5 pb-10"></div>
       </section>
     </main>
+
+    <footer class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 text-center text-xs text-stone-500">
+      © 2026 Santino Muzachiodi. Todos los derechos reservados.
+      <span class="block mt-0.5">Tel.: <a href="tel:+543435327064" class="font-semibold text-stone-700 underline">3435327064</a></span>
+    </footer>
   </div>
 
   <!-- =========================================================
@@ -630,7 +683,7 @@ header { padding-top: env(safe-area-inset-top); }
           <h2 id="settings-modal-title" class="text-lg font-bold text-stone-900">
             Configuración de la Capilla
           </h2>
-          <p class="text-xs text-stone-500 mt-0.5">Solo disponible para Coordinadores</p>
+          <p class="text-xs text-stone-500 mt-0.5">Solo disponible para Coordinadores y el Presbítero</p>
         </div>
         <button
           type="button"
@@ -812,6 +865,9 @@ const SEED_LEADERS = [
 ];
 
 const SEED_COORDINATORS = ['Céparo Belkys', 'Muzachiodi Daniel'];
+
+// Presbítero: puede editar todo como un coordinador, pero no es coordinador.
+const SEED_PRIESTS = ['Patat Ignacio'];
 
 // Un objeto por día (Lunes…Domingo). Clave = hora, valor = nombres separados por ";"
 const SEED_SLOTS = [
@@ -1003,6 +1059,8 @@ function buildSeed() {
     captains: [...SEED_CAPTAINS],
     leaders: SEED_LEADERS.map((l) => ({ ...l })),
     coordinators: [...SEED_COORDINATORS],
+    priests: [...SEED_PRIESTS],
+    wildcards: [],
     slots,
   };
 }
@@ -1010,6 +1068,8 @@ function buildSeed() {
 let state = store.load();
 const hadCache = !!state;
 if (!state) state = buildSeed();
+if (!Array.isArray(state.priests)) state.priests = [...SEED_PRIESTS];
+if (!Array.isArray(state.wildcards)) state.wildcards = [];
 state.config = { parishName: '', enabledDays: [0, 1, 2, 3, 4, 5, 6], startHour: 0, endHour: 24, ...state.config };
 store.save(state);
 // Con nube y sin copia previa se espera a la primera lectura antes de mostrar la cuadrilla
@@ -1051,6 +1111,7 @@ const nowTime = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', 
 const newRev = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 const entryToRemote = (e, i = 0) => ({ nombre: e.nombre, telefono: e.telefono || '', tipo: e.tipo || 'Fijo', notas: e.notas || '', o: e.o ?? i });
+const wildcardToRemote = (w, i = 0) => ({ nombre: w.nombre, telefono: w.telefono || '', from: w.from ?? 0, to: w.to ?? 24, o: w.o ?? i });
 const configToRemote = (c) => ({ parishName: c.parishName, days: c.enabledDays.join(','), startHour: c.startHour, endHour: c.endHour });
 
 function toRemote(s) {
@@ -1066,6 +1127,8 @@ function toRemote(s) {
     captains: Object.fromEntries(s.captains.map((n, i) => [i, n])),
     leaders: Object.fromEntries(s.leaders.map((l, i) => [i, { name: l.name, from: l.from, to: l.to }])),
     coordinators: Object.fromEntries(s.coordinators.map((n, i) => [i, n])),
+    priests: Object.fromEntries(s.priests.map((n, i) => [i, n])),
+    wildcards: Object.fromEntries(s.wildcards.map((w, i) => [w.id, wildcardToRemote(w, i)])),
     slots,
   };
 }
@@ -1096,6 +1159,12 @@ function fromRemote(r) {
     captains: Array.from({ length: 24 }, (_, i) => caps[i] || ''),
     leaders: remoteList(r.leaders).filter(Boolean).map((l) => ({ name: l.name || '', from: Number(l.from), to: Number(l.to) })),
     coordinators: remoteList(r.coordinators).filter(Boolean),
+    // si la base todavía no tiene presbíteros (se creó antes), se usa el de la planilla
+    priests: r.priests === undefined ? [...SEED_PRIESTS] : remoteList(r.priests).filter(Boolean),
+    wildcards: Object.entries(r.wildcards || {})
+      .filter(([, w]) => w && w.nombre)
+      .map(([id, w]) => ({ id, nombre: String(w.nombre), telefono: w.telefono || '', from: Number.isFinite(Number(w.from)) ? Number(w.from) : 0, to: Number(w.to) > 0 ? Number(w.to) : 24, o: Number(w.o) || 0 }))
+      .sort((x, y) => x.o - y.o || (x.id < y.id ? -1 : 1)),
     slots,
   };
 }
@@ -1240,6 +1309,7 @@ function buildPeople() {
     map.get(key).roles.add(role);
   };
   state.coordinators.forEach((n) => add(n, 'coord'));
+  state.priests.forEach((n) => add(n, 'priest'));
   state.leaders.forEach((l) => add(l.name, 'leader'));
   state.captains.forEach((n) => add(n, 'captain'));
   return [...map.values()];
@@ -1262,7 +1332,7 @@ let currentUserName = (() => { try { return localStorage.getItem(USER_KEY) || ''
 let perms = emptyPerms();
 
 function emptyPerms() {
-  return { isCoord: false, isLeader: false, isCaptain: false, hours: new Set(), leaderRanges: [], captainHours: [] };
+  return { isCoord: false, isPriest: false, isLeader: false, isCaptain: false, hours: new Set(), leaderRanges: [], captainHours: [] };
 }
 
 function currentPerson() {
@@ -1275,6 +1345,8 @@ function computePerms(person) {
   const p = emptyPerms();
   if (!person) return p;
   state.coordinators.forEach((n) => { if (personKey(n) === person.key) p.isCoord = true; });
+  // El presbítero tiene el mismo acceso total que un coordinador, sin serlo
+  state.priests.forEach((n) => { if (personKey(n) === person.key) { p.isPriest = true; p.isCoord = true; } });
   state.leaders.forEach((l) => {
     if (personKey(l.name) === person.key) {
       p.isLeader = true;
@@ -1290,8 +1362,11 @@ function computePerms(person) {
 }
 
 const canEdit = (h) => perms.hours.has(h);
-const canSeeCaptains = () => perms.isCoord || perms.isLeader;
-const canSeeLeaders = () => perms.isCoord;
+// La jerarquía completa (presbítero, coordinadores, líderes y capitanes) la ve todo el mundo
+const canSeeCaptains = () => true;
+const canSeeLeaders = () => true;
+// Todos pueden cargar, editar y quitar comodines (con o sin ingreso)
+const canEditWildcards = () => true;
 
 function ensureUserValid() {
   if (currentUserName && !currentPerson()) {
@@ -1349,6 +1424,7 @@ function closeModal(id) {
    RENDER: SESIÓN (cabecera, banners)
    ------------------------------------------------------------------- */
 function roleLabel() {
+  if (perms.isPriest) return 'Presbítero';
   if (perms.isCoord) return 'Coordinador';
   if (perms.isLeader) return 'Líder';
   if (perms.isCaptain) return 'Capitán';
@@ -1356,11 +1432,12 @@ function roleLabel() {
 }
 
 function scopeText() {
+  if (perms.isPriest) return 'Podés cambiar toda la cuadrilla, los capitanes, los líderes, los comodines y la configuración.';
   if (perms.isCoord) return 'Podés cambiar toda la cuadrilla, los capitanes y los líderes.';
   const parts = [];
   if (perms.isLeader) {
     const r = perms.leaderRanges.map(([x, y]) => `de ${hourLabel(x)} a ${pad(y)}:59`).join(' y ');
-    parts.push(`Podés cargar y cambiar los adoradores ${r}, y ver quiénes son los capitanes.`);
+    parts.push(`Podés cargar y cambiar los adoradores ${r}, ver quiénes son los capitanes.`);
   }
   if (perms.isCaptain) {
     const hs = perms.captainHours.map(rangeLabel).join(', ');
@@ -1427,16 +1504,30 @@ function renderStats() {
    ------------------------------------------------------------------- */
 const isMobile = () => !!(window.matchMedia && window.matchMedia('(max-width: 639px)').matches);
 
+function hierarchyNames() {
+  const pr = state.priests.map((n) => `<span class="block py-1"><span class="block text-xs font-semibold text-amber-700">Presbítero</span>${esc(n)}</span>`).join('');
+  const co = state.coordinators.map((n) => `<span class="block py-1"><span class="block text-xs font-semibold text-stone-500">Coordinador/a</span>${esc(n)}</span>`).join('');
+  return pr + co;
+}
+
 function renderCuadrilla() {
   const days = visibleDays(), hours = visibleHours();
   const mobile = isMobile();
-  const showCoord = perms.isCoord && !mobile; // en celular se omite para dejar lugar a los días
+  const hm = $('hierarchy-mobile');
+  hm.classList.toggle('hidden', !mobile);
+  hm.className = 'hidden px-3 py-2 bg-stone-100 border-b border-stone-200 text-stone-800 ' + (perms.isCaptain && !perms.isLeader && !perms.isCoord ? 'hc-txt' : 'text-sm');
+  hm.classList.toggle('hidden', !mobile);
+  hm.innerHTML = mobile ? `<div class="flex flex-wrap gap-x-4 gap-y-1">${hierarchyNames()}</div>` : '';
+  const showCoord = !mobile; // en celular se muestra en una tarjeta aparte para dejar lugar a los días
   const showLead = canSeeLeaders(), showCap = canSeeCaptains();
+  // Un capitán (que no es líder ni coordinador) ve más chicas las columnas de coordinación y líder
+  const compact = perms.isCaptain && !perms.isLeader && !perms.isCoord;
+  const hc = compact ? ' hc-sm' : '';
   // Hora queda fija a la izquierda en celular o cuando no hay otras columnas previas
   const horaFirst = mobile || !(showCoord || showLead || showCap);
   const thBase = 'bg-stone-800 text-white font-bold text-sm px-2 py-3 text-center whitespace-nowrap';
   const horaTh = `<th class="${thBase} ${horaFirst ? 'sticky left-0 z-30' : ''} w-[4.5rem]">Hora</th>`;
-  const leadTh = `<th class="${thBase} min-w-[6.5rem] sm:min-w-[8rem]">Líder</th>`;
+  const leadTh = `<th class="${thBase} min-w-[6.5rem] sm:min-w-[8rem]${hc}">Líder</th>`;
   const capTh = `<th class="${thBase} min-w-[7.5rem] sm:min-w-[9rem]">Capitán</th>`;
 
   let html = '<thead class="z-20"><tr>';
@@ -1445,7 +1536,7 @@ function renderCuadrilla() {
     if (showLead) html += leadTh;
     if (showCap) html += capTh;
   } else {
-    if (showCoord) html += `<th class="${thBase} min-w-[8rem]">Coordinador</th>`;
+    if (showCoord) html += `<th class="${thBase} min-w-[8rem]${hc}">Coordinación</th>`;
     if (showLead) html += leadTh;
     if (showCap) html += capTh;
     html += horaTh;
@@ -1460,17 +1551,17 @@ function renderCuadrilla() {
     const editable = canEdit(h);
 
     const coordTd = () => (showCoord && rowIdx === 0)
-      ? `<td rowspan="${hours.length}" class="px-2 py-3 bg-stone-100 text-stone-900 text-sm text-center align-middle font-bold">${state.coordinators.map((n) => `<span class="block py-1">${esc(n)}</span>`).join('')}</td>`
+      ? `<td rowspan="${hours.length}" class="px-2 py-3 bg-stone-100 text-stone-900 text-sm text-center align-middle font-bold${hc}">${hierarchyNames()}</td>`
       : '';
 
     const leadTd = () => {
       if (!showLead) return '';
       const li = leaderFor(h);
-      if (li < 0) return '<td class="bg-white"></td>';
+      if (li < 0) return `<td class="bg-white${hc}"></td>`;
       const l = state.leaders[li];
       if (h !== Math.max(l.from, startH)) return '';
       const span = hours.filter((x) => x >= l.from && x <= l.to).length;
-      return `<td rowspan="${span}" class="p-0 bg-stone-50 text-stone-900 text-sm align-middle"><button type="button" data-rename="leader" data-idx="${li}" title="Tocá para cambiar el nombre" class="w-full min-h-[3rem] px-2 text-center font-bold hover:bg-stone-200">${esc(l.name)}<span class="block text-xs font-medium text-stone-500">${hourLabel(l.from)} a ${pad(l.to)}:59</span></button></td>`;
+      return `<td rowspan="${span}" class="p-0 bg-stone-50 text-stone-900 text-sm align-middle${hc}"><button type="button" data-rename="leader" data-idx="${li}" title="Tocá para cambiar el nombre" class="w-full min-h-[3rem] px-2 text-center font-bold hover:bg-stone-200">${esc(l.name)}<span class="block text-xs font-medium text-stone-500">${hourLabel(l.from)} a ${pad(l.to)}:59</span></button></td>`;
     };
 
     const capTd = () => {
@@ -1620,9 +1711,102 @@ function renderSearch() {
   </div>`;
 }
 
+/* ---------------------------------------------------------------------
+   COMODINES (personas disponibles a cualquier hora; no están en la cuadrilla)
+   Los líderes, coordinadores y el presbítero los editan; el resto solo los ve.
+   ------------------------------------------------------------------- */
+function renderWildcards() {
+  const list = state.wildcards, edit = canEditWildcards();
+  $('wildcards-count').textContent = list.length;
+  $('wildcards-form').classList.toggle('hidden', !edit);
+  $('wildcards-form').classList.toggle('flex', edit);
+  $('wildcards-list').innerHTML = list.length ? list.map((w) => `
+    <li class="flex items-center gap-2 bg-white rounded-xl border border-amber-200 px-3 py-2">
+      <div class="min-w-0 flex-1">
+        <p class="font-bold text-stone-900 truncate">${esc(w.nombre)}</p>
+        <p class="text-sm font-semibold text-stone-700">🕒 ${esc(wildcardHours(w))}</p>
+        ${w.telefono ? `<a href="tel:${esc(w.telefono.replace(/[^0-9+]/g, ''))}" class="text-sm text-amber-800 font-medium">${esc(w.telefono)}</a>` : ''}
+      </div>
+      ${edit ? `
+        <button type="button" data-wc="edit" data-id="${esc(w.id)}" class="min-h-[40px] px-3 rounded-lg text-sm font-semibold text-stone-700 hover:bg-stone-100">Editar</button>
+        <button type="button" data-wc="delete" data-id="${esc(w.id)}" class="min-h-[40px] px-3 rounded-lg text-sm font-semibold text-red-700 hover:bg-red-50">Quitar</button>` : ''}
+    </li>`).join('')
+    : '<li class="text-sm text-stone-600 px-1">Todavía no hay comodines anotados.</li>';
+}
+
+function toggleWildcards(force) {
+  const open = force ?? $('wildcards-panel').classList.contains('hidden');
+  $('wildcards-panel').classList.toggle('hidden', !open);
+  $('wildcards-toggle-btn').setAttribute('aria-expanded', String(open));
+  $('wildcards-toggle-btn').classList.toggle('bg-amber-100', open);
+}
+
+const wildcardHours = (w) => (w.from === 0 && w.to === 24) ? 'Cualquier hora' : `De ${hourLabel(w.from)} a ${hourLabel(w.to)}`;
+let editingWildcard = null;
+
+function buildWildcardSelects() {
+  $('wildcard-from').innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hourLabel(h)}</option>`).join('');
+  $('wildcard-to').innerHTML = Array.from({ length: 24 }, (_, i) => `<option value="${i + 1}">${hourLabel(i + 1)}</option>`).join('');
+  resetWildcardForm();
+}
+
+function resetWildcardForm() {
+  editingWildcard = null;
+  $('wildcards-form').reset();
+  $('wildcard-from').value = '0';
+  $('wildcard-to').value = '24';
+  $('wildcard-submit-btn').textContent = 'Agregar';
+  $('wildcard-cancel-btn').classList.add('hidden');
+}
+
+function addWildcard(e) {
+  e.preventDefault();
+  if (!canEditWildcards()) return;
+  const nombre = $('wildcard-name').value.trim();
+  if (!nombre) return;
+  const from = Number($('wildcard-from').value), to = Number($('wildcard-to').value);
+  if (to === from) { toast('El horario de inicio y de fin no pueden ser iguales.', 'error'); return; }
+  const telefono = $('wildcard-phone').value.trim();
+  let w = editingWildcard && state.wildcards.find((x) => x.id === editingWildcard);
+  if (w) { Object.assign(w, { nombre, telefono, from, to }); }
+  else { w = { id: uid(), nombre, telefono, from, to, o: Date.now() }; state.wildcards.push(w); }
+  const wasEdit = !!editingWildcard;
+  persist();
+  cloudWrite('PUT', `wildcards/${w.id}`, wildcardToRemote(w));
+  resetWildcardForm();
+  renderWildcards();
+  toast(wasEdit ? 'Comodín actualizado.' : 'Comodín agregado.', 'success');
+}
+
+function editWildcard(id) {
+  const w = state.wildcards.find((x) => x.id === id);
+  if (!w || !canEditWildcards()) return;
+  editingWildcard = id;
+  $('wildcard-name').value = w.nombre;
+  $('wildcard-phone').value = w.telefono;
+  $('wildcard-from').value = String(w.from);
+  $('wildcard-to').value = String(w.to);
+  $('wildcard-submit-btn').textContent = 'Guardar';
+  $('wildcard-cancel-btn').classList.remove('hidden');
+  $('wildcard-name').focus();
+}
+
+function deleteWildcard(id) {
+  const w = state.wildcards.find((x) => x.id === id);
+  if (!w || !canEditWildcards()) return;
+  if (!window.confirm(`¿Quitar a ${w.nombre} de los comodines?`)) return;
+  if (editingWildcard === id) resetWildcardForm();
+  state.wildcards = state.wildcards.filter((x) => x.id !== id);
+  persist();
+  cloudWrite('DELETE', `wildcards/${id}`);
+  renderWildcards();
+  toast('Comodín quitado.', 'success');
+}
+
 function renderAll() {
   ensureUserValid();
   renderSession();
+  renderWildcards();
   renderStats();
   renderView();
   renderSearch();
@@ -1857,7 +2041,7 @@ function updateSettingsPreview() {
 }
 
 function openSettings() {
-  if (!perms.isCoord) { toast('Solo los coordinadores pueden configurar.', 'error'); return; }
+  if (!perms.isCoord) { toast('Solo los coordinadores y el presbítero pueden configurar.', 'error'); return; }
   $('settings-parish-name').value = state.config.parishName;
   $('settings-days-grid').innerHTML = DAYS.map((name, d) => `
     <label class="flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-stone-300 bg-white cursor-pointer text-sm font-medium">
@@ -2007,6 +2191,17 @@ function bindEvents() {
     if (cell) openTurno(Number(cell.dataset.day), Number(cell.dataset.hour));
   });
 
+  // Comodines
+  $('wildcards-toggle-btn').addEventListener('click', () => toggleWildcards());
+  $('wildcards-form').addEventListener('submit', addWildcard);
+  $('wildcard-cancel-btn').addEventListener('click', resetWildcardForm);
+  $('wildcards-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wc]');
+    if (!b) return;
+    if (b.dataset.wc === 'edit') editWildcard(b.dataset.id);
+    if (b.dataset.wc === 'delete') deleteWildcard(b.dataset.id);
+  });
+
   // Búsqueda
   $('global-search-input').addEventListener('input', renderSearch);
   $('clear-search-btn').addEventListener('click', () => { $('global-search-input').value = ''; renderSearch(); $('global-search-input').focus(); });
@@ -2067,6 +2262,7 @@ function bindEvents() {
    ------------------------------------------------------------------- */
 function init() {
   buildSettingsSelects();
+  buildWildcardSelects();
   bindEvents();
   let savedBig = false;
   try { savedBig = localStorage.getItem(FONT_KEY) === '1'; } catch (_) {}
